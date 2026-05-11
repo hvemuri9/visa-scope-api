@@ -1,34 +1,28 @@
-# 🔍 visa-scope-ui
+# ⚙️ visa-scope-api
 
-> **Frontend for VisaScope — H1B Petition Tracker**  
-> Search, explore, and analyze H1B petition data across U.S. employers.
+> **Backend for VisaScope — H1B Petition Tracker**  
+> REST API that ingests, stores, and serves USCIS H1B employer petition data.
 
-![Angular](https://img.shields.io/badge/Angular-8-DD0031?style=for-the-badge&logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Angular Material](https://img.shields.io/badge/Angular%20Material-8-757575?style=for-the-badge&logo=angular&logoColor=white)
-![Hosted on S3](https://img.shields.io/badge/Hosted%20on-AWS%20S3-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
-
----
-
-## 🌐 Live Demo
-
-> 🔗 [Coming Soon — hosted on AWS S3]
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![AWS EC2](https://img.shields.io/badge/Deployed%20on-AWS%20EC2-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
 
 ---
 
-## 📸 Screenshots
+## 🌐 Live API
 
-> _(Add screenshots here once the UI is built)_
+> 🔗 [Coming Soon — hosted on AWS EC2]
 
 ---
 
 ## ✨ Features
 
-- 🔎 **Company Search** — Search any U.S. employer by name instantly
-- 📊 **Data Table** — Sortable, paginated H1B petition records from USCIS
-- ✅ **2-Year Filing Check** — Instantly see if a company filed new H1Bs or H1B transfers in the last 2 fiscal years
-- 📁 **Fiscal Year Filtering** — Filter results by year
-- 📱 **Responsive Design** — Works on desktop and mobile
+- 📥 **USCIS CSV Ingestion** — Loads H1B employer data directly from official USCIS data hub CSVs
+- 🔎 **Company Search API** — Full-text employer name search
+- ✅ **2-Year Filing Check** — Determines if a company filed new H1Bs or H1B transfers in the last 2 fiscal years
+- 📄 **Paginated Data API** — Efficient paginated access to the full dataset
+- 🔒 **CORS Configured** — Ready to connect with the Angular frontend
 
 ---
 
@@ -36,31 +30,39 @@
 
 | Layer | Technology |
 |---|---|
-| Framework | Angular 8 |
-| Language | TypeScript |
-| UI Components | Angular Material 8 |
-| HTTP Client | Angular HttpClient |
-| Styling | CSS + Angular Material Theming |
-| Build Tool | Angular CLI |
-| Hosting | AWS S3 (Static Website) |
+| Language | Java 21 |
+| Framework | Spring Boot 3.2 |
+| ORM | Spring Data JPA / Hibernate |
+| Database | PostgreSQL (AWS RDS Free Tier) |
+| Build Tool | Maven |
+| CSV Parsing | OpenCSV |
+| Hosting | AWS EC2 (t2.micro Free Tier) |
+| Data Source | USCIS H1B Employer Data Hub |
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
-visa-scope-ui/
+visa-scope-api/
 ├── src/
-│   └── app/
-│       ├── components/
-│       │   ├── search/          # Search bar component
-│       │   └── data-table/      # H1B data table component
-│       ├── services/
-│       │   └── h1b.service.ts   # API calls to visa-scope-api
-│       ├── app.module.ts
-│       └── app.component.ts
-├── angular.json
-├── package.json
+│   └── main/
+│       ├── java/com/h1btracker/
+│       │   ├── VisaScopeApiApplication.java
+│       │   ├── controller/
+│       │   │   └── H1bController.java       # REST endpoints
+│       │   ├── service/
+│       │   │   └── H1bService.java          # Business logic
+│       │   ├── repository/
+│       │   │   └── H1bRepository.java       # DB queries
+│       │   ├── model/
+│       │   │   └── H1bPetition.java         # JPA Entity
+│       │   └── loader/
+│       │       └── CsvDataLoader.java       # USCIS CSV import
+│       └── resources/
+│           ├── application.properties
+│           └── data/                        # Place USCIS CSVs here
+├── pom.xml
 └── README.md
 ```
 
@@ -70,70 +72,120 @@ visa-scope-ui/
 
 ### Prerequisites
 
-- Node.js v10+ → [Download](https://nodejs.org)
-- Angular CLI 8 → `npm install -g @angular/cli@8`
+- Java 21 → [Download Temurin (free)](https://adoptium.net)
+- Maven → [Download](https://maven.apache.org/download.cgi)
+- PostgreSQL (local) or AWS RDS instance
 
 ### Installation
 
 ```bash
 # Clone the repo
-git clone https://github.com/hvemuri9/visa-scope-ui.git
-cd visa-scope-ui
+git clone https://github.com/hvemuri9/visa-scope-api.git
+cd visa-scope-api
 
-# Install dependencies
-npm install
+# Build the project
+mvn clean install
 
-# Start development server
-ng serve
-
-# Open in browser
-http://localhost:4200
+# Run locally
+mvn spring-boot:run
 ```
 
-### Environment Setup
+### Database Setup
 
-Update the API base URL in `src/app/services/h1b.service.ts`:
+```sql
+-- Run in PostgreSQL
+CREATE DATABASE h1bdb;
+CREATE USER h1badmin WITH PASSWORD 'yourpassword';
+GRANT ALL PRIVILEGES ON DATABASE h1bdb TO h1badmin;
+```
 
-```typescript
-private baseUrl = 'http://localhost:8080/api/h1b'; // local dev
-// Change to your EC2 IP for production
+### application.properties
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/h1bdb
+spring.datasource.username=h1badmin
+spring.datasource.password=yourpassword
+spring.jpa.hibernate.ddl-auto=update
+server.port=8080
 ```
 
 ---
 
-## 🏗️ Build for Production
+## 📥 Loading USCIS Data
+
+1. Download CSV files from the [USCIS H1B Employer Data Hub](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub)
+2. Download **FY2024** and **FY2025** files
+3. Place them in `src/main/resources/data/`
+4. On app startup, `CsvDataLoader` will automatically parse and insert records into PostgreSQL
+
+---
+
+## 📡 API Reference
+
+### Search by Company
+```
+GET /api/h1b/search?company={name}
+```
+**Response:** List of H1B petition records matching the company name
+
+---
+
+### Check Last 2 Years
+```
+GET /api/h1b/check-recent?company={name}
+```
+**Response:**
+```json
+{
+  "company": "Google",
+  "filedNewH1B": true,
+  "filedTransfer": true,
+  "yearsChecked": [2024, 2025],
+  "records": [...]
+}
+```
+
+---
+
+### Get All Data (Paginated)
+```
+GET /api/h1b/all?page=0&size=20
+```
+**Response:** Paginated list of all H1B petition records
+
+---
+
+## ☁️ AWS Deployment
 
 ```bash
-ng build --prod
-# Output goes to: dist/visa-scope-ui/
-# Upload contents of dist/ to your AWS S3 bucket
+# Build JAR
+mvn clean package -DskipTests
+
+# SCP to EC2
+scp -i your-key.pem target/visa-scope-api-0.0.1-SNAPSHOT.jar ec2-user@YOUR-EC2-IP:~/
+
+# SSH into EC2 and run
+ssh -i your-key.pem ec2-user@YOUR-EC2-IP
+java -jar visa-scope-api-0.0.1-SNAPSHOT.jar &
 ```
 
----
-
-## 🔗 Backend Repo
-
-This app connects to **[visa-scope-api](https://github.com/hvemuri9/visa-scope-api)** — the Spring Boot backend that serves H1B data from USCIS.
-
----
-
-## 📡 API Endpoints Used
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/h1b/search?company=Google` | Search by company name |
-| GET | `/api/h1b/check-recent?company=Google` | Check last 2 years filings |
-| GET | `/api/h1b/all?page=0&size=20` | Paginated full dataset |
+**EC2 Security Group:** Open inbound port `8080` for your frontend's origin.
 
 ---
 
 ## 🛣️ Roadmap
 
-- [ ] Company search with autocomplete
-- [ ] Bar chart showing H1B trends by year
-- [ ] Export results to CSV
-- [ ] State-level map view
-- [ ] Dark mode toggle
+- [ ] Load USCIS data from FY2023 and earlier
+- [ ] Add DOL LCA data for salary info
+- [ ] Scheduled quarterly data refresh
+- [ ] Add caching with Spring Cache
+- [ ] Swagger/OpenAPI documentation
+
+---
+
+## 🔗 Frontend Repo
+
+This API is consumed by **[visa-scope-ui](https://github.com/hvemuri9/visa-scope-ui)** — the Angular 8 frontend.
 
 ---
 
